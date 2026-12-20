@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #fafaf9;
+  --fg: #18181b;
+  --muted: #71717a;
+  --card: #ffffff;
+  --border: #e7e5e4;
+  --accent: #5b4cf0;
+  --accent-fg: #ffffff;
+  --accent-soft: #ecebfe;
+  --land: #e7e5e4;
+  --land-visited: #5b4cf0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0c0e;
+    --fg: #f4f4f5;
+    --muted: #a1a1aa;
+    --card: #151518;
+    --border: #27272a;
+    --accent: #8b7fff;
+    --accent-fg: #0c0c0e;
+    --accent-soft: #1f1b3d;
+    --land: #27272a;
+    --land-visited: #8b7fff;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* Reveal-on-scroll, toggled by <Reveal> */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/15;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition active:scale-[0.98] disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-fg text-bg hover:opacity-90;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-accent-fg hover:opacity-90;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-card hover:border-fg/30;
+}
