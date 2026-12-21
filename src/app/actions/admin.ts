@@ -74,6 +74,8 @@ export async function saveProject(_prev: FormState, fd: FormData): Promise<FormS
       productionUrl: url(str(fd, "productionUrl"), "Production URL"),
       tags: list(str(fd, "tags")),
       order: Number(str(fd, "order")) || 0,
+      isPublic: fd.get("isPublic") === "on",
+      notes: String(fd.get("notes") ?? "").trim(),
     };
 
     if (id) {

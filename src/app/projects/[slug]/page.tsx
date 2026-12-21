@@ -5,21 +5,29 @@ import { Icon } from "@/components/icons";
 import { prettyUrl } from "@/components/ProjectCard";
 import { ProjectLogo } from "@/components/ProjectLogo";
 import { Reveal } from "@/components/Reveal";
-import { StatusBadge } from "@/components/StatusBadge";
-import { requireUser } from "@/lib/dal";
-import { getProfile, getProjectBySlug, listProjects } from "@/lib/data";
+import { PrivateBadge, StatusBadge } from "@/components/StatusBadge";
+import { Linkify } from "@/components/Linkify";
+import { getSession, requireUser } from "@/lib/dal";
+import { getProfile, getProjectBySlug, getProjectNotes, listProjects } from "@/lib/data";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const p = await getProjectBySlug(slug);
+  const session = await getSession();
+  const p = await getProjectBySlug(slug, { includePrivate: session?.role === "admin" });
   return { title: p?.title ?? "Project" };
 }
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
-  await requireUser();
+  const session = await requireUser();
+  const isAdmin = session.role === "admin";
   const { slug } = await params;
-  const [project, profile, all] = await Promise.all([getProjectBySlug(slug), getProfile(), listProjects()]);
+  const [project, profile, all] = await Promise.all([
+    getProjectBySlug(slug, { includePrivate: isAdmin }),
+    getProfile(),
+    listProjects({ includePrivate: isAdmin }),
+  ]);
   if (!project) notFound();
+  const notes = isAdmin ? await getProjectNotes(project.id) : "";
 
   const idx = all.findIndex((p) => p.id === project.id);
   const next = all.length > 1 ? all[(idx + 1) % all.length] : null;
@@ -43,7 +51,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <Reveal className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center">
               <ProjectLogo src={project.logoUrl} title={project.title} size={80} />
               <div>
-                <StatusBadge status={project.status} />
+                <div className="flex flex-wrap gap-1.5">
+                  <StatusBadge status={project.status} />
+                  {!project.isPublic && <PrivateBadge />}
+                </div>
                 <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{project.title}</h1>
               </div>
             </Reveal>
@@ -81,6 +92,20 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 </p>
               ))}
             </div>
+            {isAdmin && (
+              <aside className="mt-12 rounded-3xl border border-dashed border-accent/40 bg-accent-soft/40 p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-sm font-medium uppercase tracking-widest text-accent">Admin notes</h2>
+                  <Link href={`/admin/projects/${project.id}`} className="text-sm font-medium text-accent hover:underline">
+                    Edit project
+                  </Link>
+                </div>
+                <p className="mt-1 text-xs text-muted">Only you can see this.</p>
+                <div className="mt-4 text-sm leading-relaxed">
+                  {notes ? <Linkify text={notes} /> : <span className="text-muted">No notes yet.</span>}
+                </div>
+              </aside>
+            )}
           </Reveal>
           <Reveal delay={100} as="section">
             <dl className="space-y-6 rounded-3xl border border-line bg-card p-6 text-sm">

@@ -5,6 +5,8 @@ A private, responsive portfolio built with **Next.js 16 (App Router)**, **MongoD
 - **Home**: hero with photo, headline and social links; quick stats; about me (bio, interests, email, phone); project cards; interactive world map of countries visited.
 - **Project pages**: click a card to open `/projects/<slug>` with details, status, tech tags, GitHub and production links.
 - **Admin** (`/admin`): add, edit, reorder and delete projects (logo upload or URL); edit profile, photo, socials and visited countries; change both accounts' usernames and passwords.
+- **Public / private projects**: each project has a *Public* toggle. Visitors only see public projects (a private project's page returns 404 for them); the admin sees everything, with a *Private* badge on hidden ones. Projects created before this toggle existed count as public.
+- **Admin notes**: each project has a notes field for ideas, links and comments. Notes are only ever loaded for the admin and show on the project page in an admin-only panel, with links made clickable.
 - **Auth**: the whole site needs a sign-in. A **visitor** account can view; a separate **admin** account can view and edit. Passwords are bcrypt-hashed in MongoDB; sessions are signed JWTs in an httpOnly cookie. `src/proxy.ts` gates every route, and every page and server action re-checks the session.
 - Light and dark mode follow the device setting. Images are stored in MongoDB, so it runs on any host with no disk.
 

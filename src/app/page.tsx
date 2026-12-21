@@ -10,8 +10,9 @@ import { getProfile, listProjects } from "@/lib/data";
 import { MAP_HEIGHT, MAP_WIDTH, worldShapes } from "@/lib/map";
 
 export default async function Home() {
-  await requireUser();
-  const [profile, projects] = await Promise.all([getProfile(), listProjects()]);
+  const session = await requireUser();
+  const isAdmin = session.role === "admin";
+  const [profile, projects] = await Promise.all([getProfile(), listProjects({ includePrivate: isAdmin })]);
   const shapes = worldShapes();
   const visited = [...profile.countries].sort((a, b) => countryName(a).localeCompare(countryName(b)));
   const worldPct = Math.round((visited.length / 195) * 100);
@@ -180,7 +181,10 @@ export default async function Home() {
                 <p className="text-sm font-medium uppercase tracking-widest text-accent">Projects</p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Things I&apos;ve built.</h2>
               </div>
-              <p className="max-w-sm text-muted">Pick a card to see the details, code and live site.</p>
+              <p className="max-w-sm text-muted">
+                Pick a card to see the details, code and live site.
+                {isAdmin && projects.some((p) => !p.isPublic) && " Private projects are shown to you only."}
+              </p>
             </Reveal>
             {projects.length === 0 ? (
               <p className="mt-12 rounded-3xl border border-dashed border-line p-12 text-center text-muted">

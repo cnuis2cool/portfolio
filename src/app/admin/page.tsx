@@ -3,13 +3,13 @@ import Link from "next/link";
 import { deleteProject } from "@/app/actions/admin";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ProjectLogo } from "@/components/ProjectLogo";
-import { StatusBadge } from "@/components/StatusBadge";
+import { PrivateBadge, StatusBadge } from "@/components/StatusBadge";
 import { listProjects } from "@/lib/data";
 
 export default async function AdminProjects({ searchParams }: PageProps<"/admin">) {
   await requireAdmin();
   const sp = await searchParams;
-  const projects = await listProjects();
+  const projects = await listProjects({ includePrivate: true });
   return (
     <div>
       {(sp.saved || sp.deleted) && (
@@ -27,7 +27,7 @@ export default async function AdminProjects({ searchParams }: PageProps<"/admin"
       )}
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-muted">
-          {projects.length} {projects.length === 1 ? "project" : "projects"} · lower order shows first
+          {projects.length} {projects.length === 1 ? "project" : "projects"}, {projects.filter((p) => p.isPublic).length} public · lower order shows first
         </p>
         <Link href="/admin/projects/new" className="btn-accent">
           + New project
@@ -46,6 +46,7 @@ export default async function AdminProjects({ searchParams }: PageProps<"/admin"
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{p.title}</span>
                   <StatusBadge status={p.status} />
+                  {!p.isPublic && <PrivateBadge />}
                 </div>
                 <p className="mt-0.5 truncate text-sm text-muted">{p.summary || "No summary"}</p>
               </div>

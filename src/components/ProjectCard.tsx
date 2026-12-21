@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ProjectData } from "@/lib/types";
 import { Icon } from "./icons";
 import { ProjectLogo } from "./ProjectLogo";
-import { StatusBadge } from "./StatusBadge";
+import { PrivateBadge, StatusBadge } from "./StatusBadge";
 
 export function prettyUrl(u: string) {
   try {
@@ -18,7 +18,10 @@ export function ProjectCard({ project }: { project: ProjectData }) {
     <article className="group relative flex h-full flex-col rounded-3xl border border-line bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-fg/20 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)]">
       <div className="flex items-start justify-between gap-3">
         <ProjectLogo src={project.logoUrl} title={project.title} />
-        <StatusBadge status={project.status} />
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {!project.isPublic && <PrivateBadge />}
+          <StatusBadge status={project.status} />
+        </div>
       </div>
       <h3 className="mt-5 text-lg font-semibold tracking-tight">
         <Link

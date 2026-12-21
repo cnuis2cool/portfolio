@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { saveProject } from "@/app/actions/admin";
-import { STATUSES, type ProjectData } from "@/lib/types";
+import { STATUSES, type AdminProjectData } from "@/lib/types";
 import { ImageField } from "./ImageField";
 import { submitWithoutReset } from "./useNoResetAction";
 
-export function ProjectForm({ project }: { project?: ProjectData }) {
+export function ProjectForm({ project }: { project?: AdminProjectData }) {
   const [state, action, pending] = useActionState(saveProject, undefined);
   const p = project;
   return (
@@ -38,6 +38,20 @@ export function ProjectForm({ project }: { project?: ProjectData }) {
           <label className="label" htmlFor="link">Link</label>
           <input id="link" name="link" type="url" defaultValue={p?.link} className="field" placeholder="https://… shown on the card" />
         </div>
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 sm:col-span-2 has-[:checked]:border-accent has-[:checked]:bg-accent-soft/40">
+          <input
+            type="checkbox"
+            name="isPublic"
+            defaultChecked={p?.isPublic ?? true}
+            className="mt-0.5 size-4 accent-[var(--accent)]"
+          />
+          <span>
+            <span className="block text-sm font-medium">Public</span>
+            <span className="block text-sm text-muted">
+              Show this project to visitors. When unchecked, only you (admin) can see it.
+            </span>
+          </span>
+        </label>
       </section>
 
       <section className="grid gap-5 rounded-3xl border border-line bg-card p-6 sm:grid-cols-2">
@@ -68,6 +82,23 @@ export function ProjectForm({ project }: { project?: ProjectData }) {
             <input id="order" name="order" type="number" defaultValue={p?.order ?? 0} className="field" />
           </div>
         </div>
+      </section>
+
+      <section className="rounded-3xl border border-dashed border-accent/40 bg-accent-soft/30 p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <label className="text-sm font-medium uppercase tracking-widest text-accent" htmlFor="notes">
+            Admin notes
+          </label>
+          <span className="text-xs text-muted">Only you can see these. Visitors never do.</span>
+        </div>
+        <textarea
+          id="notes"
+          name="notes"
+          rows={6}
+          defaultValue={p?.notes}
+          className="field mt-3"
+          placeholder="Ideas, links, comments, to-dos… URLs become clickable on the project page."
+        />
       </section>
 
       {state?.error && (

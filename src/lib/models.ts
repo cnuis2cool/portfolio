@@ -23,6 +23,8 @@ export interface IProject {
   productionUrl: string;
   tags: string[];
   order: number;
+  isPublic: boolean;
+  notes: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -67,6 +69,10 @@ const projectSchema = new Schema<IProject>(
     productionUrl: { type: String, default: "" },
     tags: { type: [String], default: [] },
     order: { type: Number, default: 0 },
+    // Projects saved before this field existed have no value and count as public.
+    isPublic: { type: Boolean, default: true },
+    // Admin-only scratchpad: ideas, links, comments. Never sent to visitors.
+    notes: { type: String, default: "" },
   },
   { timestamps: true },
 );

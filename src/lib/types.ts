@@ -26,7 +26,11 @@ export type ProjectData = {
   productionUrl: string;
   tags: string[];
   order: number;
+  isPublic: boolean;
   updatedAt: string;
 };
+
+/** Admin-only view of a project: includes private notes. */
+export type AdminProjectData = ProjectData & { notes: string };
 
 export const STATUSES = ["Live", "In progress", "Beta", "Paused", "Archived", "Idea"] as const;

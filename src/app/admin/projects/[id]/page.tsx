@@ -1,12 +1,12 @@
 import { requireAdmin } from "@/lib/dal";
 import { notFound } from "next/navigation";
 import { ProjectForm } from "@/components/admin/ProjectForm";
-import { getProjectById } from "@/lib/data";
+import { getProjectForAdmin } from "@/lib/data";
 
 export default async function EditProject({ params }: PageProps<"/admin/projects/[id]">) {
   await requireAdmin();
   const { id } = await params;
-  const project = await getProjectById(id);
+  const project = await getProjectForAdmin(id);
   if (!project) notFound();
   return (
     <>
